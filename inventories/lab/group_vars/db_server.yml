@@ -1,0 +1,30 @@
+# DB server - lab. Values marked TODO are placeholders.
+
+# Windows auth only: these become sysadmin on BOTH instances (taken from the old server).
+mssql_sysadmin_accounts:
+  - 'MAIN\gg-app-rpa-rlmp-admin'
+  - 'MAIN\sa_cicd'                      # TODO verify exact name (sa_cicd vs sa_ci_cd)
+  - 'MAIN\sa_rpa_tst'
+  - 'MAIN\gg-app-rpa_mssql_prod-DBO'    # like-for-like; review with lead (prod group, sysadmin)
+
+# Must contain key: oracle_free_password
+vault_secret_path: "3111-ansible/lab/db-server"   # TODO real path
+
+dynatrace_packages:
+  - Dynatrace-OneAgent-Windows-1.305.109_TST
+
+# TODO confirm host_group / application / al_number with the Dynatrace owner
+dynatrace_install_arguments:
+  host_group: "db_server_lab"
+  al_number: "AL-Number=1234"
+  application: "RPA_LAB"
+  custom_hostname: "Custom-Hostname=DbServer-Lab"
+  hostname: "Hostname=XXXX"
+  stage: "Stage=lab"
+  montoring_mode: "infra-only"
+  log_content_access_enabled: true
+  log_access_enabled: true
+  host_tags_group: "YYYYY"
+  host_tags_environment: "environment=lab"
+  host_tags_monitoring_os: "log_monitoring=windows"
+  host_tags_monitoring_service: "log_monitoring=db_server_lab"

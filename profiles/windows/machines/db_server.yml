@@ -1,0 +1,48 @@
+# Database server for the RPA team (replaces the old "toolbox" DB server).
+# See docs/machines/db-server.md for decisions (SQL 2016 on WS2025, patching, media).
+machine_roles:
+  - prepare_folders
+  - hashicorp        # Oracle SYS/SYSTEM password from Vault (vault_secret_path in group_vars)
+  - dynatrace
+  - mssql_server
+  - oracle_free
+  - ssms
+
+# -----------------------
+# SQL Server
+# -----------------------
+# Account lists differ per environment -> mssql_sysadmin_accounts lives in group_vars.
+mssql_collation: SQL_Latin1_General_CP1_CI_AS
+mssql_data_root: 'D:\MSSQL'   # setup creates D:\MSSQL\MSSQL<nn>.<instance_id>\MSSQL\DATA
+
+mssql_instances:
+  # SQL 2016 = fallback until the teams move to 2022.
+  # Unsupported on Windows Server 2025 and out of extended support (accepted risk, see docs).
+  - instance_name: MSSQLSERVER          # default instance
+    instance_id: RPA_MSSQL_TOOLBOX
+    tcp_port: 1433
+    packages:
+      - sql-server-2016-sp3-developer
+
+  - instance_name: MSSQLSERVER2022      # named instance
+    instance_id: RPA_MSSQL_TOOLBOX      # folder MSSQL16.<id>, no clash with MSSQL13.<id>
+    tcp_port: 1435
+    packages:
+      - sql-server-2022-developer
+
+# -----------------------
+# Oracle AI Database 26ai Free
+# -----------------------
+oracle_free_packages:
+  - oracle-ai-database-free-26ai-23.26
+
+oracle_free_install_dir: 'D:\oracle-26AI'   # Oracle home = <install_dir>\dbhomeFree, SID FREE
+oracle_free_listener_port: 1521
+oracle_free_emexpress_port: 5550
+oracle_free_character_set: AL32UTF8
+
+# -----------------------
+# SQL Server Management Studio
+# -----------------------
+ssms_packages:
+  - ssms-21

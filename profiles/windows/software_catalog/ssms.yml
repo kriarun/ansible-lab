@@ -1,0 +1,18 @@
+# SQL Server Management Studio 21 - offline layout (no internet on the servers).
+# Create the layout once on a machine with internet:
+#   vs_SSMS.exe --layout D:\ManualDrops\ssms21 --lang en-US
+# then copy the folder to D:\ManualDrops\ssms21 on the target.
+# If setup fails with a certificate error: import the certificates from
+# D:\ManualDrops\ssms21\certificates first (same issue as visual_studio.yml).
+
+ssms-21:
+  source:
+    type: local
+    path: 'D:\ManualDrops\ssms21'
+    filename: vs_SSMS.exe
+  install:
+    type: exe
+    arguments: "--quiet --norestart --wait --noWeb"
+    check:
+      # TODO verify on a machine with SSMS 21 installed
+      path_exists: 'C:\Program Files\Microsoft SQL Server Management Studio 21\Release\Common7\IDE\SSMS.exe'

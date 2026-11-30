@@ -1,0 +1,11 @@
+---
+# Role settings only. Version and install folder live in the machine profile.
+
+oracle_free_home: '{{ oracle_free_install_dir }}\dbhomeFree'
+
+# Response file (contains the password) and setup log. The response file is deleted after the run.
+oracle_free_config_dir: '{{ installer_cache_dir | replace("/", "\\") }}\oracle_free'
+oracle_free_response_file: '{{ oracle_free_config_dir }}\FREEInstall.rsp'
+
+# Inbound rule for the listener. Harmless while the firewall is off.
+oracle_free_manage_firewall: true

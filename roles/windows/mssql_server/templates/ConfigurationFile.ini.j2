@@ -1,0 +1,26 @@
+; Rendered by Ansible (roles/windows/mssql_server) - do not edit on the server.
+; Instance: {{ mssql_instance.instance_name }}
+[OPTIONS]
+ACTION="Install"
+QUIET="True"
+IACCEPTSQLSERVERLICENSETERMS="True"
+SUPPRESSPRIVACYSTATEMENTNOTICE="True"
+; No online update check (no internet). Patches come from central patching (SCCM).
+UPDATEENABLED="False"
+
+FEATURES=SQLENGINE
+INSTANCENAME="{{ mssql_instance.instance_name }}"
+INSTANCEID="{{ mssql_instance.instance_id }}"
+
+; System, user and log files under {{ mssql_data_root }}\MSSQL<nn>.{{ mssql_instance.instance_id }}\MSSQL\DATA
+INSTALLSQLDATADIR="{{ mssql_data_root }}"
+SQLCOLLATION="{{ mssql_collation }}"
+
+; Windows authentication only (no SECURITYMODE, no SA password)
+SQLSYSADMINACCOUNTS={% for account in mssql_sysadmin_accounts %}"{{ account }}"{{ " " if not loop.last else "" }}{% endfor %}
+
+; Service accounts: default virtual accounts (NT SERVICE\...), as on the old server
+SQLSVCSTARTUPTYPE="Automatic"
+BROWSERSVCSTARTUPTYPE="Automatic"
+TCPENABLED="1"
+NPENABLED="0"

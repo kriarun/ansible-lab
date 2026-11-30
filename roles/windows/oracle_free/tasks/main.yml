@@ -1,0 +1,56 @@
+---
+# Installs Oracle AI Database 26ai Free.
+# Expects: oracle_free_packages, oracle_free_install_dir, oracle_free_listener_port (machine profile)
+#          _vault_secret.oracle_free_password (hashicorp role)
+- name: oracle | Check if Oracle Free is already installed
+  ansible.windows.win_stat:
+    path: '{{ oracle_free_home }}\bin\oracle.exe'
+  register: _oracle_installed
+
+- name: oracle | Install Oracle Free
+  when: not _oracle_installed.stat.exists
+  block:
+    - name: oracle | Validate inputs
+      ansible.builtin.assert:
+        that:
+          - oracle_free_packages is defined and oracle_free_packages | length > 0
+          - _vault_secret is defined
+          - _vault_secret.oracle_free_password is defined
+        fail_msg: >-
+          oracle_free needs oracle_free_packages (machine profile) and the key
+          oracle_free_password at vault_secret_path (run the hashicorp role first).
+
+    - name: oracle | Ensure config folder exists
+      ansible.windows.win_file:
+        path: "{{ oracle_free_config_dir }}"
+        state: directory
+
+    - name: oracle | Render response file (contains password)
+      ansible.windows.win_template:
+        src: FREEInstall.rsp.j2
+        dest: "{{ oracle_free_response_file }}"
+      no_log: true
+
+    - name: oracle | Install Oracle Free
+      ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+      vars:
+        software_catalog_entry: oracle_free.yml
+        software_package_list: "{{ oracle_free_packages }}"
+
+  always:
+    - name: oracle | Delete response file
+      ansible.windows.win_file:
+        path: "{{ oracle_free_response_file }}"
+        state: absent
+
+- name: oracle | Firewall rule for the listener
+  community.windows.win_firewall_rule:
+    name: "Oracle Free listener (TCP {{ oracle_free_listener_port }})"
+    localport: "{{ oracle_free_listener_port }}"
+    protocol: tcp
+    direction: in
+    action: allow
+    profiles: domain
+    state: present
+    enabled: true
+  when: oracle_free_manage_firewall | bool

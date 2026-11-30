@@ -1,0 +1,8 @@
+#  Rendered by Ansible (roles/windows/oracle_free) - deleted after the install.
+#  Key names follow FREEInstall.rsp shipped in the Oracle Free zip - compare when upgrading.
+INSTALLDIR={{ oracle_free_install_dir }}\
+PASSWORD={{ _vault_secret.oracle_free_password }}
+LISTENER_PORT={{ oracle_free_listener_port }}
+EMEXPRESS_PORT={{ oracle_free_emexpress_port }}
+CHAR_SET={{ oracle_free_character_set }}
+DB_DOMAIN=

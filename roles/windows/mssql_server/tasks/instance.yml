@@ -1,0 +1,77 @@
+---
+# One SQL Server instance.
+# Expects: mssql_instance (instance_name, instance_id, tcp_port, packages), mssql_configuration_file
+- name: mssql | Check if {{ mssql_instance.instance_name }} is already installed
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL
+    name: "{{ mssql_instance.instance_name }}"
+  register: _mssql_before
+
+- name: mssql | Render setup configuration for {{ mssql_instance.instance_name }}
+  ansible.windows.win_template:
+    src: ConfigurationFile.ini.j2
+    dest: "{{ mssql_configuration_file }}"
+
+# Setup is skipped by the catalog check (master.mdf) when the instance exists.
+- name: mssql | Install {{ mssql_instance.instance_name }}
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: sql_server.yml
+    software_package_list: "{{ mssql_instance.packages }}"
+
+- name: mssql | Read instance key of {{ mssql_instance.instance_name }}
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL
+    name: "{{ mssql_instance.instance_name }}"
+  register: _mssql_after
+
+- name: mssql | Ensure {{ mssql_instance.instance_name }} is registered
+  ansible.builtin.assert:
+    that:
+      - _mssql_after.exists
+    fail_msg: >-
+      Instance {{ mssql_instance.instance_name }} not found after setup. Check
+      C:\Program Files\Microsoft SQL Server\<130|160>\Setup Bootstrap\Log\Summary.txt
+
+# -----------------------
+# Fixed TCP port (setup cannot set it; named instances start with a dynamic port)
+# -----------------------
+- name: mssql | Set fixed TCP port {{ mssql_instance.tcp_port }}
+  ansible.windows.win_regedit:
+    path: 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\{{ _mssql_after.value }}\MSSQLServer\SuperSocketNetLib\Tcp\IPAll'
+    name: "{{ item.name }}"
+    data: "{{ item.data }}"
+    type: string
+  loop:
+    - { name: TcpPort, data: "{{ mssql_instance.tcp_port | string }}" }
+    - { name: TcpDynamicPorts, data: "" }
+  register: _mssql_port
+
+- name: mssql | Firewall rule for {{ mssql_instance.instance_name }}
+  community.windows.win_firewall_rule:
+    name: "SQL Server {{ mssql_instance.instance_name }} (TCP {{ mssql_instance.tcp_port }})"
+    localport: "{{ mssql_instance.tcp_port }}"
+    protocol: tcp
+    direction: in
+    action: allow
+    profiles: domain
+    state: present
+    enabled: true
+  when: mssql_manage_firewall | bool
+
+# -----------------------
+# Apply: fresh install -> reboot (setup returns 3010, also applies the port).
+#        existing instance with changed port -> restart the service only.
+# -----------------------
+- name: mssql | Reboot after fresh install of {{ mssql_instance.instance_name }}
+  ansible.windows.win_reboot:
+  when: not _mssql_before.exists
+
+- name: mssql | Restart {{ mssql_instance.instance_name }} to apply the port
+  ansible.windows.win_service:
+    name: "{{ 'MSSQLSERVER' if mssql_instance.instance_name == 'MSSQLSERVER' else 'MSSQL$' ~ mssql_instance.instance_name }}"
+    state: restarted
+    force_dependent_services: true
+  when:
+    - _mssql_before.exists
+    - _mssql_port.changed

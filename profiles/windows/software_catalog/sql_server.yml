@@ -1,0 +1,31 @@
+# SQL Server engines. Source of truth for media: extracted ISO contents in D:\ManualDrops.
+#   sql2016 <- enu_sql_server_2016_developer_edition_with_service_pack_3_x64_dvd_ceaed495 (13.0.6300.2)
+#   sql2022 <- SQL Server 2022 Developer ISO
+#
+# Used only by roles/windows/mssql_server, which renders the entry per instance with:
+#   mssql_instance            - item from mssql_instances (machine profile)
+#   mssql_configuration_file  - ConfigurationFile.ini rendered by the role
+#   mssql_data_root           - machine profile
+# Check = master.mdf of that instance: exists only after a successful install.
+
+sql-server-2016-sp3-developer:
+  source:
+    type: local
+    path: 'D:\ManualDrops\sql2016'
+    filename: setup.exe
+  install:
+    type: exe
+    arguments: '/ConfigurationFile="{{ mssql_configuration_file }}"'
+    check:
+      path_exists: '{{ mssql_data_root }}\MSSQL13.{{ mssql_instance.instance_id }}\MSSQL\DATA\master.mdf'
+
+sql-server-2022-developer:
+  source:
+    type: local
+    path: 'D:\ManualDrops\sql2022'
+    filename: setup.exe
+  install:
+    type: exe
+    arguments: '/ConfigurationFile="{{ mssql_configuration_file }}"'
+    check:
+      path_exists: '{{ mssql_data_root }}\MSSQL16.{{ mssql_instance.instance_id }}\MSSQL\DATA\master.mdf'

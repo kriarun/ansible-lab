@@ -1,0 +1,27 @@
+---
+# Installs every SQL Server instance listed in mssql_instances (machine profile).
+# Expects: mssql_instances, mssql_sysadmin_accounts, mssql_collation, mssql_data_root
+- name: mssql | Validate inputs
+  ansible.builtin.assert:
+    that:
+      - mssql_instances is defined and mssql_instances | length > 0
+      - mssql_sysadmin_accounts is defined and mssql_sysadmin_accounts | length > 0
+      - mssql_collation is defined
+      - mssql_data_root is defined
+    fail_msg: >-
+      mssql_server needs mssql_instances, mssql_collation, mssql_data_root (machine profile)
+      and mssql_sysadmin_accounts (group_vars). Windows auth only: at least one sysadmin is required.
+
+- name: mssql | Ensure config folder exists
+  ansible.windows.win_file:
+    path: "{{ mssql_config_dir }}"
+    state: directory
+
+- name: mssql | Install and configure instance
+  ansible.builtin.include_tasks: instance.yml
+  loop: "{{ mssql_instances }}"
+  loop_control:
+    loop_var: mssql_instance
+    label: "{{ mssql_instance.instance_name }}"
+  vars:
+    mssql_configuration_file: '{{ mssql_config_dir }}\{{ mssql_instance.instance_name }}.ini'

@@ -1,0 +1,9 @@
+---
+# Role settings only. Versions, instances and accounts live in the machine profile / group_vars.
+
+# Where the rendered ConfigurationFile.ini files go (one per instance, no secrets inside).
+mssql_config_dir: '{{ installer_cache_dir | replace("/", "\\") }}\mssql'
+
+# Inbound rules for the instance ports. Harmless while the firewall is off;
+# keeps the databases reachable if the Windows team switches it on.
+mssql_manage_firewall: true

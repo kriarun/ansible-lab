@@ -1,0 +1,17 @@
+# Oracle AI Database 26ai Free (Windows). Media: extracted zip in D:\ManualDrops\oracle-free
+#   (oracle-ai-database-free-26ai-23.26 windows zip, setup.exe at the root).
+#
+# Used only by roles/windows/oracle_free, which renders the response file first
+# (oracle_free_response_file) and deletes it afterwards (it contains the password).
+# The password is NOT in the arguments, so nothing secret reaches the Ansible log.
+
+oracle-ai-database-free-26ai-23.26:
+  source:
+    type: local
+    path: 'D:\ManualDrops\oracle-free'
+    filename: setup.exe
+  install:
+    type: exe
+    arguments: '/s /v"RSP_FILE={{ oracle_free_response_file }}" /v"/L*v {{ oracle_free_config_dir }}\setup.log" /v"/qn"'
+    check:
+      path_exists: '{{ oracle_free_home }}\bin\oracle.exe'

@@ -1,0 +1,5 @@
+- name: Install SSMS packages
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: ssms.yml
+    software_package_list: "{{ ssms_packages }}"
