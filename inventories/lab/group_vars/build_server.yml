@@ -1,0 +1,44 @@
+# Build server - lab. Values marked TODO are placeholders.
+
+# Must contain keys:
+#   gitlab_runner_service_password   - password of gitlab_runner_service_account
+#   gitlab_runner_token_robotics     - glrt-... token of the new "robotics" runner
+#   gitlab_runner_token_coretest     - glrt-... token of the new "coretest" runner
+vault_secret_path: "3111-ansible/lab/build-server"   # TODO real path
+
+# -----------------------
+# GitLab Runner
+# -----------------------
+gitlab_runner_url: "https://runner.ch/"              # TODO real GitLab URL (same as old config.toml)
+gitlab_runner_service_account: 'MB-MAIN\sa_loitcr_cicd'   # same account as the old server
+
+# Create both runners in GitLab first (Settings > CI/CD > Runners > New runner), with the
+# TEST tag only and the same "protected" / "run untagged" settings as the old runners.
+# New names, so GitLab shows which server ran a job during the parallel run.
+gitlab_runners:
+  - name: gitlab-runner-robotics-ws2025
+    token_key: gitlab_runner_token_robotics
+  - name: gitlab-runner-coretest-ws2025
+    token_key: gitlab_runner_token_coretest
+
+# -----------------------
+# Dynatrace
+# -----------------------
+dynatrace_packages:
+  - Dynatrace-OneAgent-Windows-1.305.109_TST
+
+# TODO confirm host_group / application / al_number with the Dynatrace owner
+dynatrace_install_arguments:
+  host_group: "build_server_lab"
+  al_number: "AL-Number=1234"
+  application: "RPA_LAB"
+  custom_hostname: "Custom-Hostname=BuildServer-Lab"
+  hostname: "Hostname=XXXX"
+  stage: "Stage=lab"
+  montoring_mode: "infra-only"
+  log_content_access_enabled: true
+  log_access_enabled: true
+  host_tags_group: "YYYYY"
+  host_tags_environment: "environment=lab"
+  host_tags_monitoring_os: "log_monitoring=windows"
+  host_tags_monitoring_service: "log_monitoring=build_server_lab"

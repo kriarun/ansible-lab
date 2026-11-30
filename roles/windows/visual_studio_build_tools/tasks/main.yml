@@ -1,0 +1,6 @@
+---
+- name: Install Visual Studio Build Tools packages
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: visual_studio_build_tools.yml
+    software_package_list: "{{ visual_studio_build_tools_packages }}"

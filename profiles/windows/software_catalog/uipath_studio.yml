@@ -1,0 +1,17 @@
+# UiPath Studio (machine-wide MSI) - used by the UiPath build pipelines.
+# Old build server: 24.10.13 in C:\Program Files\UiPath\Studio, on the machine PATH.
+# TODO verify ADDLOCAL against the old server (features: Studio, Robot service, RobotJS).
+uipath-studio-24.10.13:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/uipath/UiPath_24.10.x/UiPathStudio.msi'
+    filename: UiPathStudio.msi
+  install:
+    type: msi
+    arguments: "/qn ADDLOCAL=DesktopFeature,Studio,Robot,RegisterService,Packages"
+    check:
+      path_exists: 'C:\Program Files\UiPath\Studio\UiPath.Studio.exe'
+  path:
+    enabled: true
+    entries:
+      - 'C:\Program Files\UiPath\Studio'

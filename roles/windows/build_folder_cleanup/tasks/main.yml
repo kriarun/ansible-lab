@@ -1,0 +1,42 @@
+---
+# The script itself is versioned here: roles/windows/build_folder_cleanup/files/
+# (copy it from C:\MBServer on the old build server, review it, commit it).
+- name: Check clean-up script is in the role
+  ansible.builtin.stat:
+    path: "{{ role_path }}/files/{{ build_folder_cleanup_script }}"
+  register: _cleanup_script
+  delegate_to: localhost
+
+- name: Fail if clean-up script is missing
+  ansible.builtin.assert:
+    that:
+      - _cleanup_script.stat.exists
+    fail_msg: >-
+      {{ build_folder_cleanup_script }} is missing in roles/windows/build_folder_cleanup/files/.
+      Copy it from C:\MBServer on the old build server.
+
+- name: Ensure script folder exists
+  ansible.windows.win_file:
+    path: "{{ build_folder_cleanup_dir }}"
+    state: directory
+
+- name: Copy clean-up script
+  ansible.windows.win_copy:
+    src: "{{ build_folder_cleanup_script }}"
+    dest: '{{ build_folder_cleanup_dir }}\{{ build_folder_cleanup_script }}'
+
+- name: Weekly clean-up task
+  community.windows.win_scheduled_task:
+    name: "{{ build_folder_cleanup_task_name }}"
+    run_level: highest
+    logon_type: service_account
+    username: SYSTEM
+    actions:
+      - path: '{{ build_folder_cleanup_dir }}\{{ build_folder_cleanup_script }}'
+    triggers:
+      - type: weekly
+        days_of_week: "{{ build_folder_cleanup_day }}"
+        start_boundary: "{{ build_folder_cleanup_start }}"
+    start_when_available: yes
+    state: present
+    enabled: yes

@@ -1,0 +1,6 @@
+---
+- name: Install .NET SDK packages
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: dotnet_sdk.yml
+    software_package_list: "{{ dotnet_sdk_packages }}"

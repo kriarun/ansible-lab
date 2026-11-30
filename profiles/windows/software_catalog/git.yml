@@ -1,7 +1,8 @@
+# Moved from D:\ManualDrops to JFrog (2026-11-30). TODO verify the JFrog folder of each URL.
 git_2_44_0:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/git/2.44.0/Git-2.44.0-64-bit.exe'
     filename: "Git-2.44.0-64-bit.exe"
   install:
     type: exe
@@ -11,11 +12,23 @@ git_2_44_0:
 
 git-2.48.1:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/git/2.48.1/Git-2.48.1-64-bit.exe'
     filename: "Git-2.48.1-64-bit.exe"
   install:
     type: exe
     arguments: "/VERYSILENT"
+    check:
+      path_exists: "C:\\Program Files\\Git\\bin\\git.exe"
+
+# Build server (same version as the old 2016 build server)
+git_2_45_2:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/git/2.45.2/Git-2.45.2-64-bit.exe'
+    filename: "Git-2.45.2-64-bit.exe"
+  install:
+    type: exe
+    arguments: "/VERYSILENT /NORESTART"
     check:
       path_exists: "C:\\Program Files\\Git\\bin\\git.exe"

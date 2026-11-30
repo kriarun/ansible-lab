@@ -1,0 +1,11 @@
+# GitLab Runner - a single exe, no installer. The gitlab_runner role downloads it
+# straight to its install folder (it does not go through execute_plan).
+gitlab-runner-17.10.1:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/gitlab-runner/17.10.1/gitlab-runner-windows-amd64.exe'
+    filename: gitlab-runner-windows-amd64.exe
+  install:
+    type: exe
+    check:
+      path_exists: 'D:\CICD\Gitlab_Runner\gitlab-runner.exe'

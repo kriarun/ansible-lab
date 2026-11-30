@@ -1,0 +1,6 @@
+---
+- name: Install SQL Server client tools packages
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: sql_client_tools.yml
+    software_package_list: "{{ sql_client_tools_packages }}"

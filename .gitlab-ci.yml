@@ -35,6 +35,7 @@ spec:
             - uipath_orchestrator
             - uipath_test_manager
             - db_server
+            - build_server
           default: uipath_orchestrator
 
 stages:

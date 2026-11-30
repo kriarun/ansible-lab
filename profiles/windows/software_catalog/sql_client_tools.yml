@@ -1,0 +1,79 @@
+# SQL Server client tools for builds/tests (MSI, silent with license acceptance).
+# On the old build server these came with the VS Pro 2022 "Data" workload.
+# Order matters in the profile: ODBC 17 is a prerequisite of the sqlcmd/bcp utilities.
+
+msodbcsql-17:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/odbc-17.10.6.1/msodbcsql.msi'
+    filename: msodbcsql.msi
+  install:
+    type: msi
+    arguments: "/qn IACCEPTMSODBCSQLLICENSETERMS=YES"
+    check:
+      path_exists: 'C:\Windows\System32\msodbcsql17.dll'
+
+msoledbsql-18:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/oledb-18.5.0.0/msoledbsql.msi'
+    filename: msoledbsql.msi
+  install:
+    type: msi
+    arguments: "/qn IACCEPTMSOLEDBSQLLICENSETERMS=YES"
+    check:
+      path_exists: 'C:\Windows\System32\msoledbsql.dll'
+
+# sqlcmd + bcp (ODBC-based, 15.0)
+mssql-cmdlnutils-15:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/cmdlnutils-15.0.1300.359/MsSqlCmdLnUtils.msi'
+    filename: MsSqlCmdLnUtils.msi
+  install:
+    type: msi
+    arguments: "/qn IACCEPTMSSQLCMDLNUTILSLICENSETERMS=YES"
+    check:
+      path_exists: 'C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\SQLCMD.EXE'
+  path:
+    enabled: true
+    entries:
+      - 'C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn'
+
+sql-localdb-2019:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/localdb-2019/SqlLocalDB.msi'
+    filename: SqlLocalDB.msi
+  install:
+    type: msi
+    arguments: "/qn IACCEPTSQLLOCALDBLICENSETERMS=YES"
+    check:
+      path_exists: 'C:\Program Files\Microsoft SQL Server\150\LocalDB\Binn\sqlservr.exe'
+  path:
+    enabled: true
+    entries:
+      - 'C:\Program Files\Microsoft SQL Server\150\Tools\Binn'
+
+sql-clr-types-2019:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/clrtypes-2019/SQLSysClrTypes.msi'
+    filename: SQLSysClrTypes.msi
+  install:
+    type: msi
+    arguments: "/qn"
+    check:
+      path_exists: 'C:\Windows\System32\SqlServerSpatial150.dll'
+
+# Old (SQL 2012). Kept for the replica; remove once nothing uses it.
+sql-native-client-2012:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/mssql-client/sqlncli-11.4.7462.6/sqlncli.msi'
+    filename: sqlncli.msi
+  install:
+    type: msi
+    arguments: "/qn IACCEPTSQLNCLILICENSETERMS=YES"
+    check:
+      path_exists: 'C:\Windows\System32\sqlncli11.dll'

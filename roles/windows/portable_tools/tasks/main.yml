@@ -1,0 +1,6 @@
+---
+- name: Install portable tool (zip) packages
+  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+  vars:
+    software_catalog_entry: portable_tools.yml
+    software_package_list: "{{ portable_tools_packages }}"

@@ -1,7 +1,8 @@
+# Moved from D:\ManualDrops to JFrog (2026-11-30). TODO verify the JFrog folder of each URL.
 aspnetcore_hosting_bundle:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-hosting/bundle/dotnet-hosting-bundle.exe'
     filename: "dotnet-hosting-bundle.exe"
   install:
     type: exe
@@ -11,8 +12,8 @@ aspnetcore_hosting_bundle:
 
 dotnet-hosting-8.0.13-win:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-hosting/8.0.13/dotnet-hosting-bundle.exe'
     filename: "dotnet-hosting-bundle.exe"
   install:
     type: exe
@@ -23,8 +24,8 @@ dotnet-hosting-8.0.13-win:
 
 dotnet-hosting-10.0.1-win:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-hosting/10.0.1/dotnet-hosting-10.0.1-win.exe'
     filename: "dotnet-hosting-10.0.1-win.exe"
   install:
     type: exe
@@ -34,11 +35,23 @@ dotnet-hosting-10.0.1-win:
 
 dotnet_hosting_bundle:
   source:
-    type: local
-    path: "D:\\ManualDrops"
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-hosting/bundle/dotnet-hosting-bundle.exe'
     filename: "dotnet-hosting-bundle.exe"
   install:
     type: exe
     arguments: "/quiet /norestart"
     check:
       path_exists: "C:\\Program Files\\dotnet\\dotnet.exe"
+
+# Build server (same version as the old 2016 build server)
+dotnet-hosting-10.0.15-win:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-hosting/10.0.15/dotnet-hosting-10.0.15-win.exe'
+    filename: "dotnet-hosting-10.0.15-win.exe"
+  install:
+    type: exe
+    arguments: "/quiet /norestart"
+    check:
+      path_exists: "C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App\\10.0.15"

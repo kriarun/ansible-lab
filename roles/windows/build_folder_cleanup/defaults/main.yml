@@ -1,0 +1,10 @@
+---
+# Weekly clean-up of the build folder (copied 1:1 from the old 2016 build server).
+build_folder_cleanup_dir: 'C:\MBServer'
+build_folder_cleanup_script: 'Delete_autom CICD_Build_Folder.cmd'
+build_folder_cleanup_task_name: 'Weekly delete_autom CICD_Build_Folder'
+
+# TODO take day/time from the old server:
+#   (Get-ScheduledTask 'Weekly delete_autom CICD_Build_Folder').Triggers
+build_folder_cleanup_day: sunday
+build_folder_cleanup_start: '2026-01-04T02:00:00'

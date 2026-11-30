@@ -1,0 +1,84 @@
+# GitLab build server (Windows Server 2025) - replaces the 2016 build server
+# ("gitlab-runner-robotics" + "gitlab-runner-coretest"). Built fresh, run in parallel, old one decommissioned.
+# See docs/machines/build-server.md for the inventory of the old server and the decisions.
+#
+# Not here (Windows team baseline): PowerShell 7, 7-Zip, VC++ redistributables, Defender,
+# NetBackup, NXLog, Nessus, NSClient++, VMware Tools, LAPS, Edge.
+machine_roles:
+  - prepare_folders
+  - hashicorp                   # runner tokens + service account password (vault_secret_path in group_vars)
+  - dynatrace
+  - git
+  - dotnet_sdk
+  - dotnet_hosting
+  - visual_studio_build_tools
+  - sql_client_tools
+  - jdk
+  - microsoft_web_deploy
+  - uipath_studio
+  - ssms
+  - portable_tools              # after jdk (SQLcl needs Java)
+  - build_folder_cleanup
+  - gitlab_runner               # last: the runner only takes jobs once the toolchain is complete
+
+# -----------------------
+# Toolchain (same versions as the old server, unless noted)
+# -----------------------
+git_packages:
+  - git_2_45_2
+
+# 5 and 6 are EOL - kept for the replica, clean up later
+dotnet_sdk_packages:
+  - dotnet-sdk-5.0.408
+  - dotnet-sdk-6.0.136
+  - dotnet-sdk-8.0.134
+  - dotnet-sdk-10.0.115
+  - dotnet-sdk-11.0.100
+
+dotnet_hosting_packages:
+  - dotnet-hosting-10.0.15-win
+
+# 2022 replaces VS Professional 2022 (MSBuild 17 + SqlPackage on PATH); 2026 for the OutSystems code
+visual_studio_build_tools_packages:
+  - build-tools-2022
+  - build-tools-2026
+
+# Order matters: ODBC 17 before sqlcmd/bcp
+sql_client_tools_packages:
+  - msodbcsql-17
+  - msoledbsql-18
+  - mssql-cmdlnutils-15
+  - sql-localdb-2019
+  - sql-clr-types-2019
+  - sql-native-client-2012
+
+jdk_packages:
+  - jdk_21
+
+microsoft_web_deploy_packages:
+  - microsoft-web-deploy-v4
+
+uipath_studio_packages:
+  - uipath-studio-24.10.13
+
+# Only for people checking databases by hand - no build uses SSMS
+ssms_packages:
+  - ssms-21
+
+# Folders zipped once from the old server (no installer exists)
+portable_tools_packages:
+  - perl64-5.24.1
+  - uipath-cli-20.11
+  - nuget-6.0.0
+  - oracle-sqlcl
+  - dbcodecop-5.0.1
+
+# -----------------------
+# GitLab Runner
+# -----------------------
+gitlab_runner_packages:
+  - gitlab-runner-17.10.1
+
+# Data folders from the old D: (copied once with robocopy, see docs - not by Ansible)
+machine_folders:
+  - 'D:\CICD'

@@ -1,0 +1,166 @@
+---
+# GitLab Runner on Windows: shell executor, runs as a domain service account.
+#
+# Registration uses runner authentication tokens (glrt-...) created in the GitLab UI
+# (tags, protected, run-untagged are set there, not here). Tokens and the service
+# account password come from Vault (hashicorp role must run before this one).
+#
+# Re-runs are safe: a runner whose name is already in config.toml is not registered again.
+# Upgrade: change gitlab_runner_packages, stop the service, delete gitlab-runner.exe, re-run.
+
+- name: Validate runner inputs
+  ansible.builtin.assert:
+    that:
+      - gitlab_runner_packages is defined
+      - gitlab_runner_packages | length == 1
+      - gitlab_runner_url is defined
+      - gitlab_runner_service_account is defined
+      - gitlab_runners is defined
+      - gitlab_runners | length > 0
+      - _vault_secret is defined
+    fail_msg: >-
+      gitlab_runner needs gitlab_runner_packages (exactly one), gitlab_runner_url,
+      gitlab_runner_service_account, gitlab_runners and the Vault secret (run the hashicorp role first).
+
+# -----------------------
+# Prerequisites
+# -----------------------
+- name: Check PowerShell 7 (runner shell) is present
+  ansible.windows.win_stat:
+    path: "{{ gitlab_runner_pwsh_path }}"
+  register: _pwsh
+
+- name: Fail if PowerShell 7 is missing
+  ansible.builtin.assert:
+    that:
+      - _pwsh.stat.exists
+    fail_msg: >-
+      {{ gitlab_runner_pwsh_path }} not found. The runners use shell = pwsh;
+      PowerShell 7 is provided by the Windows team's baseline - request it before running this role.
+
+# Long checkout paths (old server had core.longpaths=true in the system git config).
+- name: Read git core.longpaths (system)
+  ansible.windows.win_command:
+    argv: ["{{ gitlab_runner_git_path }}", config, --system, --get, core.longpaths]
+  register: _git_longpaths
+  changed_when: false
+  failed_when: false
+
+- name: Enable git core.longpaths (system)
+  ansible.windows.win_command:
+    argv: ["{{ gitlab_runner_git_path }}", config, --system, core.longpaths, "true"]
+  when: _git_longpaths.stdout | trim != 'true'
+
+# -----------------------
+# Runner binary (single exe from JFrog)
+# -----------------------
+- name: Load JFrog registry token if not already loaded
+  ansible.builtin.include_vars:
+    file: "{{ role_path }}/../../../profiles/windows/jfrog_registry_token.yml"
+  when: jfrog_bearer_token is not defined
+
+- name: Load gitlab_runner catalog
+  ansible.builtin.include_tasks: ../../common/tasks/load_software_catalog.yml
+  vars:
+    software_catalog_entry: gitlab_runner.yml
+
+- name: Pick runner package from catalog
+  ansible.builtin.set_fact:
+    _runner_pkg: "{{ software_catalog[gitlab_runner_packages | first] }}"
+
+- name: Ensure runner folder exists
+  ansible.windows.win_file:
+    path: "{{ gitlab_runner_dir }}"
+    state: directory
+
+- name: Service account can write the runner folder (builds, cache, config)
+  ansible.windows.win_acl:
+    path: "{{ gitlab_runner_dir }}"
+    user: "{{ gitlab_runner_service_account }}"
+    rights: Modify
+    type: allow
+    state: present
+    inherit: ContainerInherit, ObjectInherit
+    propagation: None
+
+- name: Download gitlab-runner.exe
+  ansible.windows.win_get_url:
+    url: "{{ _runner_pkg.source.url }}"
+    dest: "{{ gitlab_runner_exe }}"
+    force: false
+    timeout: 600
+    headers:
+      Authorization: "Bearer {{ jfrog_bearer_token }}"
+
+# -----------------------
+# Register runners
+# -----------------------
+- name: Check existing config.toml
+  ansible.windows.win_stat:
+    path: "{{ gitlab_runner_config }}"
+  register: _runner_config_stat
+
+- name: Read existing config.toml
+  ansible.builtin.slurp:
+    src: "{{ gitlab_runner_config }}"
+  register: _runner_config_raw
+  when: _runner_config_stat.stat.exists
+
+- name: Set registered runner config text
+  ansible.builtin.set_fact:
+    _runner_config_text: >-
+      {{ (_runner_config_raw.content | b64decode) if _runner_config_stat.stat.exists else '' }}
+
+- name: Register runner {{ item.name }}
+  ansible.windows.win_command:
+    argv:
+      - "{{ gitlab_runner_exe }}"
+      - register
+      - --non-interactive
+      - --config
+      - "{{ gitlab_runner_config }}"
+      - --url
+      - "{{ gitlab_runner_url }}"
+      - --token
+      - "{{ _vault_secret[item.token_key] }}"
+      - --name
+      - "{{ item.name }}"
+      - --executor
+      - "{{ gitlab_runner_executor }}"
+      - --shell
+      - "{{ gitlab_runner_shell }}"
+  loop: "{{ gitlab_runners }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: ('name = "' ~ item.name ~ '"') not in _runner_config_text
+  no_log: true
+
+- name: Set concurrent jobs
+  community.windows.win_lineinfile:
+    path: "{{ gitlab_runner_config }}"
+    regex: '^concurrent\s*='
+    line: "concurrent = {{ gitlab_runner_concurrent }}"
+
+# -----------------------
+# Windows service
+# -----------------------
+- name: Allow the service account to log on as a service
+  ansible.windows.win_user_right:
+    name: SeServiceLogonRight
+    users:
+      - "{{ gitlab_runner_service_account }}"
+    action: add
+
+# Same command line as the old server's service.
+- name: GitLab runner service
+  ansible.windows.win_service:
+    name: "{{ gitlab_runner_service_name }}"
+    display_name: "{{ gitlab_runner_service_name }}"
+    path: >-
+      "{{ gitlab_runner_exe }}" run --working-directory "{{ gitlab_runner_dir }}"
+      --config "{{ gitlab_runner_config }}" --service {{ gitlab_runner_service_name }} --syslog
+    username: "{{ gitlab_runner_service_account }}"
+    password: "{{ _vault_secret.gitlab_runner_service_password }}"
+    start_mode: auto
+    state: started
+  no_log: true

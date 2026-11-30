@@ -1,0 +1,86 @@
+# Tools that have no installer on the old build server - they are plain folders.
+# Each one is zipped ONCE from the old server and uploaded to JFrog; Ansible unzips
+# it to exactly the same path. The zip is the source of truth from then on.
+#
+# Zip the folder CONTENT (no top-level folder), e.g.:
+#   Compress-Archive -Path 'D:\BuildEnvironments\Perl64\*' -DestinationPath perl64-5.24.1.zip
+
+# ActivePerl 5.24.1 (2017) with ~250 modules. Not downloadable any more -> folder copy is the only way.
+# Must stay at D:\BuildEnvironments\Perl64 (scripts/modules contain absolute paths).
+perl64-5.24.1:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/build-server/perl64-5.24.1.zip'
+    filename: perl64-5.24.1.zip
+  install:
+    type: zip
+    destination: 'D:\BuildEnvironments\Perl64'
+    check:
+      path_exists: 'D:\BuildEnvironments\Perl64\bin\perl.exe'
+  path:
+    enabled: true
+    entries:
+      - 'D:\BuildEnvironments\Perl64\site\bin'
+      - 'D:\BuildEnvironments\Perl64\bin'
+
+uipath-cli-20.11:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/build-server/uipath-cli-20.11.zip'
+    filename: uipath-cli-20.11.zip
+  install:
+    type: zip
+    destination: 'D:\CICD\UiPath.CLI'
+    check:
+      path_exists: 'D:\CICD\UiPath.CLI\uipcli.exe'
+  path:
+    enabled: true
+    entries:
+      - 'D:\CICD\UiPath.CLI'
+
+nuget-6.0.0:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/build-server/nuget-6.0.0.zip'
+    filename: nuget-6.0.0.zip
+  install:
+    type: zip
+    destination: 'D:\CICD\NuGet'
+    check:
+      path_exists: 'D:\CICD\NuGet\nuget.exe'
+  path:
+    enabled: true
+    entries:
+      - 'D:\CICD\NuGet'
+
+# Oracle SQLcl (needs Java -> jdk role runs before portable_tools).
+oracle-sqlcl:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/build-server/oracle-sqlcl.zip'
+    filename: oracle-sqlcl.zip
+  install:
+    type: zip
+    destination: 'C:\Oracle\sqlcl'
+    check:
+      path_exists: 'C:\Oracle\sqlcl\bin'
+  path:
+    enabled: true
+    entries:
+      - 'C:\Oracle\sqlcl\bin'
+
+# Trivadis db*CODECOP (PL/SQL code checks)
+dbcodecop-5.0.1:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/build-server/dbcodecop-tvdcc-5.0.1.zip'
+    filename: dbcodecop-tvdcc-5.0.1.zip
+  install:
+    type: zip
+    destination: 'C:\Oracle\dbcodecop\tvdcc-5.0.1'
+    check:
+      path_exists: 'C:\Oracle\dbcodecop\tvdcc-5.0.1'
+  path:
+    enabled: true
+    entries:
+      - 'C:\Oracle\dbcodecop\tvdcc-5.0.1'

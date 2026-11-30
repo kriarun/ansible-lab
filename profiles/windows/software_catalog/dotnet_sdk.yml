@@ -1,0 +1,58 @@
+# .NET SDKs (EXE). Side-by-side: every SDK lands in C:\Program Files\dotnet\sdk\<version>,
+# and the installer puts C:\Program Files\dotnet on the machine PATH itself.
+# 5.0 and 6.0 are end-of-life but kept: build server replica, unknown which projects use them.
+dotnet-sdk-5.0.408:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-sdk/5.0.408/dotnet-sdk-5.0.408-win-x64.exe'
+    filename: dotnet-sdk-5.0.408-win-x64.exe
+  install:
+    type: exe
+    arguments: "/install /quiet /norestart"
+    check:
+      path_exists: 'C:\Program Files\dotnet\sdk\5.0.408\dotnet.dll'
+
+dotnet-sdk-6.0.136:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-sdk/6.0.136/dotnet-sdk-6.0.136-win-x64.exe'
+    filename: dotnet-sdk-6.0.136-win-x64.exe
+  install:
+    type: exe
+    arguments: "/install /quiet /norestart"
+    check:
+      path_exists: 'C:\Program Files\dotnet\sdk\6.0.136\dotnet.dll'
+
+dotnet-sdk-8.0.134:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-sdk/8.0.134/dotnet-sdk-8.0.134-win-x64.exe'
+    filename: dotnet-sdk-8.0.134-win-x64.exe
+  install:
+    type: exe
+    arguments: "/install /quiet /norestart"
+    check:
+      path_exists: 'C:\Program Files\dotnet\sdk\8.0.134\dotnet.dll'
+
+dotnet-sdk-10.0.115:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-sdk/10.0.115/dotnet-sdk-10.0.115-win-x64.exe'
+    filename: dotnet-sdk-10.0.115-win-x64.exe
+  install:
+    type: exe
+    arguments: "/install /quiet /norestart"
+    check:
+      path_exists: 'C:\Program Files\dotnet\sdk\10.0.115\dotnet.dll'
+
+# On the old server 11.0.100 came with Visual Studio; here it is the standalone installer.
+dotnet-sdk-11.0.100:
+  source:
+    type: jfrog
+    url: 'https://jfrog.ch:443/artifactory/robotics-generic-ansible-local/dotnet-sdk/11.0.100/dotnet-sdk-11.0.100-win-x64.exe'
+    filename: dotnet-sdk-11.0.100-win-x64.exe
+  install:
+    type: exe
+    arguments: "/install /quiet /norestart"
+    check:
+      path_exists: 'C:\Program Files\dotnet\sdk\11.0.100\dotnet.dll'

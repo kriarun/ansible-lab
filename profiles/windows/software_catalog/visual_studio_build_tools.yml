@@ -1,0 +1,70 @@
+# Visual Studio Build Tools - offline layouts (too big / many files for one JFrog artifact).
+# If setup fails with a certificate error: import the certificates from
+# <layout>\certificates first (same issue as visual_studio.yml / ssms.yml).
+#
+# The --add list at install time MUST match the --add list used to create the layout,
+# otherwise setup tries to download the missing parts (and fails: --noWeb).
+
+# Build Tools 2022 = replacement for Visual Studio Professional 2022 on the old build server.
+# Component list mapped from the old server's VS Pro 2022 (vswhere, 2026-11-30):
+#   MSBuild 17 + Roslyn, SSDT build (sqlproj -> dacpac, SqlPackage), .NET Framework 4.6.1 / 4.7.2 /
+#   4.8 targeting packs, NuGet build tasks, T4, ClickOnce, wasm tools (Blazor WebAssembly).
+# ODBC, sqlcmd, LocalDB, CLR types and Web Deploy are NOT here: separate entries
+# (sql_client_tools.yml, microsoft_web_deploy.yml).
+# No --includeRecommended: it would pull VS-bundled .NET SDKs (we install those from dotnet_sdk.yml).
+#
+# Create the layout once on a machine with internet:
+#   vs_buildtools.exe --layout D:\ManualDrops\vs_buildtools_2022 --lang en-US <same --add list as below>
+build-tools-2022:
+  source:
+    type: local
+    path: 'D:\ManualDrops\vs_buildtools_2022'
+    filename: vs_buildtools.exe
+  install:
+    type: exe
+    arguments: >-
+      --quiet --wait --norestart --nocache --noWeb
+      --installPath "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools"
+      --add Microsoft.VisualStudio.Workload.MSBuildTools
+      --add Microsoft.VisualStudio.Component.SQL.SSDTBuildSku
+      --add Microsoft.Net.Component.4.6.1.TargetingPack
+      --add Microsoft.Net.Component.4.7.2.TargetingPack
+      --add Microsoft.Net.Component.4.8.SDK
+      --add Microsoft.Net.Component.4.8.TargetingPack
+      --add Microsoft.Net.ComponentGroup.DevelopmentPrerequisites
+      --add Microsoft.VisualStudio.Component.NuGet.BuildTools
+      --add Microsoft.VisualStudio.Component.TextTemplating
+      --add Microsoft.Component.ClickOnce.MSBuild
+      --add wasm.tools
+      --add wasm.tools.net6
+      --add microsoft.net.sdk.emscripten
+      --add microsoft.net.sdk.emscripten.net6
+    check:
+      path_exists: 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe'
+  # Same position on PATH as Pro2022 on the old server: pipelines calling plain
+  # "msbuild" / "sqlpackage" keep working. Only full "...\Pro2022\..." paths break (fix in the pipeline).
+  path:
+    enabled: true
+    entries:
+      - 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin'
+      # TODO verify SqlPackage location after the first install (SSDTBuildSku)
+      - 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\Extensions\Microsoft\SQLDB\DAC'
+
+# Build Tools 2026 - needed by the OutSystems detached code.
+# Layout already exists on the old build server: D:\vs_buildtools_layout -> copy to D:\ManualDrops\vs_buildtools_2026.
+# Not on PATH (it was not on the old server either; 2022 stays the default msbuild).
+build-tools-2026:
+  source:
+    type: local
+    path: 'D:\ManualDrops\vs_buildtools_2026'
+    filename: vs_buildtools.exe
+  install:
+    type: exe
+    # TODO replace with the components of the old server's 2026 instance:
+    #   vswhere -path "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools" -include packages -format json
+    arguments: >-
+      --quiet --wait --norestart --nocache --noWeb
+      --installPath "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools"
+      --add Microsoft.VisualStudio.Workload.MSBuildTools
+    check:
+      path_exists: 'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe'

@@ -1,0 +1,18 @@
+---
+# Role settings only. The runner version (gitlab_runner_packages), the runners to register
+# (gitlab_runners), the GitLab URL and the service account live in the profile / group_vars.
+
+# Same folder as on the old build server, so builds land in D:\CICD\Gitlab_Runner\builds again.
+gitlab_runner_dir: 'D:\CICD\Gitlab_Runner'
+gitlab_runner_exe: '{{ gitlab_runner_dir }}\gitlab-runner.exe'
+gitlab_runner_config: '{{ gitlab_runner_dir }}\config.toml'
+gitlab_runner_service_name: gitlab-runner
+
+# Same as the old server's config.toml
+gitlab_runner_concurrent: 10
+gitlab_runner_executor: shell
+gitlab_runner_shell: pwsh
+
+# pwsh comes from the Windows team's baseline, not from us. The role only checks it is there.
+gitlab_runner_pwsh_path: 'C:\Program Files\PowerShell\7\pwsh.exe'
+gitlab_runner_git_path: 'C:\Program Files\Git\cmd\git.exe'
