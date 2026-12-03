@@ -1,17 +1,20 @@
-# SQL Server engines. Source of truth for media: extracted ISO contents in D:\ManualDrops.
-#   sql2016 <- enu_sql_server_2016_developer_edition_with_service_pack_3_x64_dvd_ceaed495 (13.0.6300.2)
-#   sql2022 <- SQL Server 2022 Developer ISO
+# SQL Server engines. Media = ISO files in D:\ManualDrops (media_iso per instance in the
+# machine profile). roles/windows/mssql_server mounts the ISO, sets mssql_media_drive,
+# runs setup.exe from the mounted drive and always dismounts afterwards.
+#   2016 <- enu_sql_server_2016_developer_edition_with_service_pack_3_x64_dvd_ceaed495.iso (13.0.6300.2)
+#   2022 <- SQL Server 2022 Developer ISO
 #
 # Used only by roles/windows/mssql_server, which renders the entry per instance with:
 #   mssql_instance            - item from mssql_instances (machine profile)
 #   mssql_configuration_file  - ConfigurationFile.ini rendered by the role
 #   mssql_data_root           - machine profile
+#   mssql_media_drive         - drive letter of the mounted ISO (set by the role)
 # Check = master.mdf of that instance: exists only after a successful install.
 
 sql-server-2016-sp3-developer:
   source:
     type: local
-    path: 'D:\ManualDrops\sql2016'
+    path: '{{ mssql_media_drive }}:'   # mounted ISO
     filename: setup.exe
   install:
     type: exe
@@ -22,7 +25,7 @@ sql-server-2016-sp3-developer:
 sql-server-2022-developer:
   source:
     type: local
-    path: 'D:\ManualDrops\sql2022'
+    path: '{{ mssql_media_drive }}:'   # mounted ISO
     filename: setup.exe
   install:
     type: exe

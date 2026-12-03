@@ -21,12 +21,14 @@ mssql_instances:
   - instance_name: MSSQLSERVER          # default instance
     instance_id: RPA_MSSQL_TOOLBOX
     tcp_port: 1433
+    media_iso: 'D:\ManualDrops\enu_sql_server_2016_developer_edition_with_service_pack_3_x64_dvd_ceaed495.iso'
     packages:
       - sql-server-2016-sp3-developer
 
   - instance_name: MSSQLSERVER2022      # named instance
     instance_id: RPA_MSSQL_TOOLBOX      # folder MSSQL16.<id>, no clash with MSSQL13.<id>
     tcp_port: 1435
+    media_iso: 'D:\ManualDrops\<sql-server-2022-developer>.iso'   # TODO real file name
     packages:
       - sql-server-2022-developer
 

@@ -1,6 +1,6 @@
 ---
 # One SQL Server instance.
-# Expects: mssql_instance (instance_name, instance_id, tcp_port, packages), mssql_configuration_file
+# Expects: mssql_instance (instance_name, instance_id, tcp_port, media_iso, packages), mssql_configuration_file
 - name: mssql | Check if {{ mssql_instance.instance_name }} is already installed
   ansible.windows.win_reg_stat:
     path: HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL
@@ -12,12 +12,52 @@
     src: ConfigurationFile.ini.j2
     dest: "{{ mssql_configuration_file }}"
 
-# Setup is skipped by the catalog check (master.mdf) when the instance exists.
-- name: mssql | Install {{ mssql_instance.instance_name }}
-  ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
-  vars:
-    software_catalog_entry: sql_server.yml
-    software_package_list: "{{ mssql_instance.packages }}"
+# Fresh install only: check port, mount the ISO, run setup, always dismount.
+# An installed instance needs no media, so the catalog is not even rendered.
+- name: mssql | Install {{ mssql_instance.instance_name }} from ISO
+  when: not _mssql_before.exists
+  block:
+    - name: mssql | Check port {{ mssql_instance.tcp_port }} is free
+      ansible.windows.win_shell: |
+        $c = Get-NetTCPConnection -LocalPort {{ mssql_instance.tcp_port }} -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($c) { "IN_USE:" + (Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue).ProcessName } else { "FREE" }
+      register: _mssql_port_check
+      changed_when: false
+
+    - name: mssql | Ensure port {{ mssql_instance.tcp_port }} is free
+      ansible.builtin.assert:
+        that:
+          - _mssql_port_check.stdout | trim == 'FREE'
+        fail_msg: >-
+          Port {{ mssql_instance.tcp_port }} is already in use
+          ({{ _mssql_port_check.stdout | trim | replace('IN_USE:', 'process: ') }}).
+          Free it before installing {{ mssql_instance.instance_name }}.
+
+    - name: mssql | Mount {{ mssql_instance.media_iso }}
+      ansible.windows.win_shell: |
+        $iso = '{{ mssql_instance.media_iso }}'
+        if (-not (Test-Path $iso)) { throw "ISO not found: $iso" }
+        $img = Get-DiskImage -ImagePath $iso
+        if (-not $img.Attached) { $img = Mount-DiskImage -ImagePath $iso -PassThru }
+        ($img | Get-Volume).DriveLetter
+      register: _mssql_mount
+
+    - name: mssql | Remember media drive
+      ansible.builtin.set_fact:
+        mssql_media_drive: "{{ _mssql_mount.stdout | trim }}"
+
+    - name: mssql | Run setup for {{ mssql_instance.instance_name }}
+      ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+      vars:
+        software_catalog_entry: sql_server.yml
+        software_package_list: "{{ mssql_instance.packages }}"
+
+  always:
+    - name: mssql | Dismount {{ mssql_instance.media_iso }}
+      ansible.windows.win_shell: |
+        Dismount-DiskImage -ImagePath '{{ mssql_instance.media_iso }}' | Out-Null
+      ignore_errors: true
+      when: _mssql_mount is defined and _mssql_mount is succeeded
 
 - name: mssql | Read instance key of {{ mssql_instance.instance_name }}
   ansible.windows.win_reg_stat:

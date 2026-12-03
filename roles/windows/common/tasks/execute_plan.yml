@@ -5,6 +5,7 @@
 - name: Check if software already installed (marker)
   ansible.windows.win_stat:
     path: "{{ pkg.install.check.path_exists }}"
+    get_checksum: false   # existence only; avoids hashing locked files (e.g. master.mdf)
   register: marker_check
 
 - name: Set already installed flag
@@ -138,6 +139,7 @@
 - name: Verify installation marker
   ansible.windows.win_stat:
     path: "{{ pkg.install.check.path_exists }}"
+    get_checksum: false
   register: is_new_pkg_installed
   when:
     - not _pkg_already_installed
