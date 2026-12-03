@@ -66,16 +66,19 @@
         dest: "{{ oracle_free_response_file }}"
       no_log: true
 
+    # Full logon instead of the SSH network logon: the installer starts services and
+    # runs netca/DBCA, which fail in a restricted network session.
+    # 'apply' (keywords, not vars) so controller-side tasks can opt out with become: false.
     - name: oracle | Install Oracle Free
-      ansible.builtin.include_tasks: ../../common/tasks/install_from_catalog.yml
+      ansible.builtin.include_tasks:
+        file: ../../common/tasks/install_from_catalog.yml
+        apply:
+          become: true
+          become_method: runas
+          become_user: SYSTEM
       vars:
         software_catalog_entry: oracle_free.yml
         software_package_list: "{{ oracle_free_packages }}"
-        # Full logon instead of the SSH network logon: the installer starts services and
-        # runs netca/DBCA, which fail in a restricted network session.
-        ansible_become: true
-        ansible_become_method: runas
-        ansible_become_user: SYSTEM
 
   always:
     - name: oracle | Delete response file

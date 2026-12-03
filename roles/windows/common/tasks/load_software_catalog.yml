@@ -24,6 +24,7 @@
     path: "{{ _software_catalog_root }}/{{ _requested_software_catalog_entry }}"
   register: _requested_catalog_file
   delegate_to: localhost
+  become: false   # runs on the controller; never inherit a Windows become (runas) from the caller
   run_once: true
 
 - name: Validate requested software catalog fragment exists
