@@ -71,6 +71,11 @@
       vars:
         software_catalog_entry: oracle_free.yml
         software_package_list: "{{ oracle_free_packages }}"
+        # Full logon instead of the SSH network logon: the installer starts services and
+        # runs netca/DBCA, which fail in a restricted network session.
+        ansible_become: true
+        ansible_become_method: runas
+        ansible_become_user: SYSTEM
 
   always:
     - name: oracle | Delete response file
