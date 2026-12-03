@@ -20,6 +20,41 @@
           oracle_free needs oracle_free_packages (machine profile) and the key
           oracle_free_password at vault_secret_path (run the hashicorp role first).
 
+    # Pre-checks: fail fast with a clear message instead of a 1603 from the installer.
+    - name: oracle | Check environment and listener port
+      ansible.windows.win_shell: |
+        $result = @{ env = @(); port = 'FREE' }
+        foreach ($v in 'ORACLE_HOME', 'TNS_ADMIN') {
+          foreach ($scope in 'Machine', 'User') {
+            $val = [Environment]::GetEnvironmentVariable($v, $scope)
+            if ($val) { $result.env += "$v ($scope) = $val" }
+          }
+        }
+        $c = Get-NetTCPConnection -LocalPort {{ oracle_free_listener_port }} -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($c) { $result.port = 'IN_USE:' + (Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue).ProcessName }
+        $result | ConvertTo-Json -Compress
+      register: _oracle_precheck
+      changed_when: false
+
+    - name: oracle | Ensure ORACLE_HOME and TNS_ADMIN are not set
+      ansible.builtin.assert:
+        that:
+          - (_oracle_precheck.stdout | from_json).env | length == 0
+        fail_msg: >-
+          The Oracle Free installer refuses to run while these are set:
+          {{ (_oracle_precheck.stdout | from_json).env | join('; ') }}.
+          If another product needs them (e.g. ODI), note the value, remove it for the
+          install, run Stop-Service msiserver, and restore it afterwards.
+
+    - name: oracle | Ensure listener port {{ oracle_free_listener_port }} is free
+      ansible.builtin.assert:
+        that:
+          - (_oracle_precheck.stdout | from_json).port == 'FREE'
+        fail_msg: >-
+          Port {{ oracle_free_listener_port }} is already in use
+          ({{ (_oracle_precheck.stdout | from_json).port | replace('IN_USE:', 'process: ') }}).
+          Free it or change oracle_free_listener_port before installing Oracle Free.
+
     - name: oracle | Ensure config folder exists
       ansible.windows.win_file:
         path: "{{ oracle_free_config_dir }}"
